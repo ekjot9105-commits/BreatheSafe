@@ -1,5 +1,6 @@
 /**
  * @fileoverview Generic reusable panel for displaying AI-generated recommendations.
+ * Validates telemetry from session storage and avoids ungrounded synthetic fallbacks.
  */
 'use client';
 
@@ -33,87 +34,57 @@ export function AiRecommendationPanel<T>({
   const [reading, setReading] = useState<AirQualityReading | null>(null);
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const stored = sessionStorage.getItem('breathe-safe-current-reading');
-      let targetReading: AirQualityReading;
+    if (typeof window === 'undefined') return;
+    const stored = sessionStorage.getItem('breathe-safe-current-reading');
+    if (!stored) return;
 
-      if (stored) {
-        try {
-          targetReading = JSON.parse(stored);
-        } catch {
-          targetReading = {
-            location: 'New Delhi',
-            aqi: 220,
-            severity: 'very-unhealthy',
-            dominantPollutant: 'pm25',
-            pollutants: [],
-            coordinates: { latitude: 28.6139, longitude: 77.209 },
-            healthRecommendation: 'Wear N95 mask outdoors, keep windows closed, and run HEPA purifier.',
-            timestamp: new Date().toISOString(),
-          };
-        }
-      } else {
-        targetReading = {
-          location: 'New Delhi',
-          aqi: 220,
-          severity: 'very-unhealthy',
-          dominantPollutant: 'pm25',
-          pollutants: [],
-          coordinates: { latitude: 28.6139, longitude: 77.209 },
-          healthRecommendation: 'Wear N95 mask outdoors, keep windows closed, and run HEPA purifier.',
-          timestamp: new Date().toISOString(),
+    try {
+      const parsed = JSON.parse(stored) as Partial<AirQualityReading>;
+      if (parsed.location && typeof parsed.aqi === 'number' && parsed.severity && parsed.dominantPollutant) {
+        const validatedReading = parsed as AirQualityReading;
+        const timer = setTimeout(() => setReading(validatedReading), 0);
+        const profile = loadProfile();
+
+        const req: AiRecommendationRequest = {
+          city: validatedReading.location,
+          aqi: validatedReading.aqi,
+          severity: validatedReading.severity,
+          dominantPollutant: validatedReading.dominantPollutant,
+          userProfile: profile
+            ? {
+                householdSize: profile.householdSize,
+                commuteType: profile.commuteType,
+                cookingFuel: profile.cookingFuel,
+                healthConditions: profile.familyMembers?.flatMap((m) => m.healthConditions) ?? [],
+              }
+            : undefined,
         };
+
+        generate(req);
+        return () => clearTimeout(timer);
       }
-
-      const timer = setTimeout(() => {
-        setReading(targetReading);
-      }, 0);
-
-      const profile = loadProfile();
-      const req: AiRecommendationRequest = {
-        city: targetReading.location,
-        aqi: targetReading.aqi,
-        severity: targetReading.severity,
-        dominantPollutant: targetReading.dominantPollutant,
-        userProfile: profile
-          ? {
-              householdSize: profile.householdSize,
-              commuteType: profile.commuteType,
-              cookingFuel: profile.cookingFuel,
-              healthConditions: profile.familyMembers.flatMap((m) => m.healthConditions),
-            }
-          : undefined,
-      };
-
-      generate(req);
-      return () => clearTimeout(timer);
+    } catch {
+      // Ignore corrupt session state
     }
   }, [generate]);
 
   const handleManualGenerate = () => {
-    const targetReading = reading || {
-      location: 'New Delhi',
-      aqi: 220,
-      severity: 'very-unhealthy',
-      dominantPollutant: 'pm25',
-    };
-
+    if (!reading) return;
     const profile = loadProfile();
     const req: AiRecommendationRequest = {
-      city: targetReading.location,
-      aqi: targetReading.aqi,
-      severity: targetReading.severity,
-      dominantPollutant: targetReading.dominantPollutant,
+      city: reading.location,
+      aqi: reading.aqi,
+      severity: reading.severity,
+      dominantPollutant: reading.dominantPollutant,
       userProfile: profile
         ? {
             householdSize: profile.householdSize,
             commuteType: profile.commuteType,
             cookingFuel: profile.cookingFuel,
-            healthConditions: profile.familyMembers.flatMap((m) => m.healthConditions),
+            healthConditions: profile.familyMembers?.flatMap((m) => m.healthConditions) ?? [],
           }
         : undefined,
     };
-
     generate(req);
   };
 
@@ -125,40 +96,42 @@ export function AiRecommendationPanel<T>({
             href={ROUTES.HOME}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-muted-foreground)] hover:text-[var(--color-primary)] mb-2"
           >
-            <ArrowLeft className="h-3.5 w-3.5" /> Back to Dashboard
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> Back to Dashboard
           </Link>
           <h1 className="text-3xl font-extrabold tracking-tight text-[var(--color-card-foreground)]">
             {title}
           </h1>
-          <p className="mt-1 text-sm text-[var(--color-muted-foreground)] max-w-2xl">
-            {description}
-          </p>
+          <p className="mt-1 text-sm text-[var(--color-muted-foreground)] max-w-2xl">{description}</p>
         </div>
 
-        <button
-          type="button"
-          onClick={handleManualGenerate}
-          disabled={loading}
-          className="inline-flex items-center gap-2 self-start rounded-2xl bg-[var(--color-primary)] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:opacity-90 disabled:opacity-50"
-        >
-          {loading ? (
-            <RefreshCw className="h-4 w-4 animate-spin" />
-          ) : (
-            <Sparkles className="h-4 w-4" />
-          )}
-          <span>{loading ? 'Synthesizing...' : 'Regenerate Plan'}</span>
-        </button>
+        {reading && (
+          <button
+            type="button"
+            onClick={handleManualGenerate}
+            disabled={loading}
+            className="inline-flex items-center gap-2 self-start rounded-2xl bg-[var(--color-primary)] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:opacity-90 disabled:opacity-50"
+          >
+            {loading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+            <span>{loading ? 'Synthesizing...' : 'Regenerate Plan'}</span>
+          </button>
+        )}
       </div>
 
-      {!reading && !data && !loading && (
-        <div className="rounded-3xl border border-amber-200 bg-amber-50 p-6 text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/20 dark:text-amber-200">
+      {!reading && !loading && (
+        <div className="rounded-3xl border border-blue-200 bg-blue-50/70 p-6 text-blue-900 dark:border-blue-900/50 dark:bg-blue-950/20 dark:text-blue-200">
           <div className="flex items-center gap-2 font-bold">
-            <AlertTriangle className="h-5 w-5 text-amber-600" />
-            <span>No location telemetry detected</span>
+            <AlertTriangle className="h-5 w-5 text-blue-600" aria-hidden="true" />
+            <span>Telemetry Required</span>
           </div>
           <p className="mt-1 text-sm">
-            Visit the dashboard to check your city&apos;s AQI or click &quot;Regenerate Plan&quot; to test with default high-smog baseline parameters.
+            Please search for your city on the Home Dashboard to load verified ground-station telemetry.
           </p>
+          <Link
+            href={ROUTES.HOME}
+            className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[var(--color-primary)] hover:underline"
+          >
+            Go to Home Dashboard →
+          </Link>
         </div>
       )}
 
@@ -167,13 +140,9 @@ export function AiRecommendationPanel<T>({
       {error && <ErrorDisplay message={error} onRetry={handleManualGenerate} />}
 
       {data && !loading && (
-        <div
-          role="region"
-          aria-live="polite"
-          className={`${gridClass} animate-in fade-in duration-300`}
-        >
+        <div role="region" aria-live="polite" className={`${gridClass} animate-in fade-in duration-300`}>
           {data.map((item, index) => (
-            <React.Fragment key={index}>{renderItem(item, index)}</React.Fragment>
+            <React.Fragment key={`rec-${index}`}>{renderItem(item, index)}</React.Fragment>
           ))}
         </div>
       )}

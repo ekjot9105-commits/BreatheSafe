@@ -15,6 +15,9 @@ import type { WaqiApiResponse } from './types';
 /** Base URL for the WAQI REST API. */
 const WAQI_BASE_URL = 'https://api.waqi.info' as const;
 
+/** Request timeout in milliseconds. */
+const FETCH_TIMEOUT_MS = 8000;
+
 /** Pollutant codes that WAQI may include in the `iaqi` map. */
 const KNOWN_POLLUTANT_KEYS = ['pm25', 'pm10', 'no2', 'o3', 'co', 'so2'] as const;
 
@@ -53,7 +56,7 @@ export async function fetchAirQualityFromWaqi(
 
     // 1. Try direct feed endpoint
     const directUrl = `${WAQI_BASE_URL}/feed/${encodeURIComponent(city)}/?token=${token}`;
-    const directResponse = await fetch(directUrl);
+    const directResponse = await fetch(directUrl, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
 
     if (directResponse.ok) {
       const directJson: WaqiApiResponse = await directResponse.json();
@@ -64,7 +67,7 @@ export async function fetchAirQualityFromWaqi(
 
     // 2. Fallback: Search WAQI for matching station
     const searchUrl = `${WAQI_BASE_URL}/search/?token=${token}&keyword=${encodeURIComponent(city)}`;
-    const searchResponse = await fetch(searchUrl);
+    const searchResponse = await fetch(searchUrl, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
 
     if (searchResponse.ok) {
       const searchJson = await searchResponse.json();
@@ -82,7 +85,7 @@ export async function fetchAirQualityFromWaqi(
 
         if (validStation?.uid) {
           const stationUrl = `${WAQI_BASE_URL}/feed/@${validStation.uid}/?token=${token}`;
-          const stationResponse = await fetch(stationUrl);
+          const stationResponse = await fetch(stationUrl, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
           if (stationResponse.ok) {
             const stationJson: WaqiApiResponse = await stationResponse.json();
             if (stationJson.status === 'ok' && stationJson.data && typeof stationJson.data.aqi === 'number') {
@@ -97,7 +100,7 @@ export async function fetchAirQualityFromWaqi(
     const simplifiedCity = city.split(/[, ]+/)[0]?.trim();
     if (simplifiedCity && simplifiedCity.toLowerCase() !== city.toLowerCase()) {
       const simplifiedUrl = `${WAQI_BASE_URL}/feed/${encodeURIComponent(simplifiedCity)}/?token=${token}`;
-      const simplifiedResponse = await fetch(simplifiedUrl);
+      const simplifiedResponse = await fetch(simplifiedUrl, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
       if (simplifiedResponse.ok) {
         const simplifiedJson: WaqiApiResponse = await simplifiedResponse.json();
         if (simplifiedJson.status === 'ok' && simplifiedJson.data && typeof simplifiedJson.data.aqi === 'number') {

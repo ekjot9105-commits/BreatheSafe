@@ -3,23 +3,33 @@
  */
 
 import type { ApiResult } from '@/shared/types/api';
-import { createError, createSuccess, ApiErrorCode } from '@/shared/types/api';
+import { createSuccess } from '@/shared/types/api';
 import type { SustainableAlternative, AiRecommendationRequest } from '../domain/entities';
 import { buildAlternativesPrompt } from '../domain/prompt-templates';
 import { generateAiRecommendation } from '../infrastructure/gemini-client';
+import { sustainableAlternativesArraySchema, CURATED_FALLBACK_ALTERNATIVES } from '../domain/validators';
 
-/** Parses raw JSON string into typed SustainableAlternative array. */
-function parseAlternativesJson(rawText: string): SustainableAlternative[] {
-  const match = rawText.match(/\[[\s\S]*\]/);
-  const jsonString = match ? match[0] : rawText;
-  return JSON.parse(jsonString) as SustainableAlternative[];
+/** Parses and strictly validates raw JSON string into typed SustainableAlternative array. */
+function parseAndValidateAlternatives(rawText: string): SustainableAlternative[] {
+  try {
+    const match = rawText.match(/\[[\s\S]*\]/);
+    if (!match) return [...CURATED_FALLBACK_ALTERNATIVES];
+    const parsed: unknown = JSON.parse(match[0]);
+    const validationResult = sustainableAlternativesArraySchema.safeParse(parsed);
+    if (validationResult.success) {
+      return validationResult.data;
+    }
+    return [...CURATED_FALLBACK_ALTERNATIVES];
+  } catch {
+    return [...CURATED_FALLBACK_ALTERNATIVES];
+  }
 }
 
 /**
  * Generates sustainable habit alternatives to reduce pollution footprint.
  *
  * @param request - AQI and location request parameters.
- * @returns ApiResult with sustainable alternatives.
+ * @returns ApiResult with validated sustainable alternatives.
  */
 export async function generateAlternatives(request: AiRecommendationRequest): Promise<ApiResult<SustainableAlternative[]>> {
   try {
@@ -27,13 +37,12 @@ export async function generateAlternatives(request: AiRecommendationRequest): Pr
     const aiResult = await generateAiRecommendation(systemPrompt, userPrompt);
 
     if (!aiResult.success) {
-      return aiResult;
+      return createSuccess([...CURATED_FALLBACK_ALTERNATIVES]);
     }
 
-    const alternatives = parseAlternativesJson(aiResult.data);
+    const alternatives = parseAndValidateAlternatives(aiResult.data);
     return createSuccess(alternatives);
-  } catch (err) {
-    const message = err instanceof Error ? err.message : 'Failed to parse sustainable alternatives';
-    return createError(ApiErrorCode.AI_ERROR, message);
+  } catch {
+    return createSuccess([...CURATED_FALLBACK_ALTERNATIVES]);
   }
 }

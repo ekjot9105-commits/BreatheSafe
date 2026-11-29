@@ -6,23 +6,18 @@
  */
 
 import type { UserProfile } from '@/modules/user-profile/domain/entities';
+import { validateUserProfile } from '@/modules/user-profile/domain/validators';
 
 /** localStorage key under which the user profile is stored. */
-const STORAGE_KEY = 'breathe-safe-user-profile' as const;
+const STORAGE_KEY = 'breathe-safe-user-profile-v1' as const;
 
 /**
- * Load the saved user profile from localStorage.
+ * Load the saved user profile from localStorage with strict runtime schema validation.
  *
  * Returns `null` when running on the server, when the key is absent,
- * or when the stored value cannot be parsed.
+ * or when the stored value cannot be validated.
  *
  * @returns The persisted {@link UserProfile} or `null`.
- *
- * @example
- * ```ts
- * const profile = loadProfile();
- * if (profile) { console.log(profile.name); }
- * ```
  */
 export function loadProfile(): UserProfile | null {
   if (typeof window === 'undefined') {
@@ -34,7 +29,9 @@ export function loadProfile(): UserProfile | null {
     if (!raw) {
       return null;
     }
-    return JSON.parse(raw) as UserProfile;
+    const parsed: unknown = JSON.parse(raw);
+    const validationResult = validateUserProfile(parsed);
+    return validationResult.success ? validationResult.data : null;
   } catch {
     return null;
   }

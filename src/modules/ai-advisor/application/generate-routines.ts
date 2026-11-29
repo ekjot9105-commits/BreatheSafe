@@ -3,25 +3,36 @@
  */
 
 import type { ApiResult } from '@/shared/types/api';
-import { createError, createSuccess, ApiErrorCode } from '@/shared/types/api';
+import { createSuccess } from '@/shared/types/api';
 import type { DailyRoutine, AiRecommendationRequest } from '../domain/entities';
 import { buildRoutinePrompt } from '../domain/prompt-templates';
 import { generateAiRecommendation } from '../infrastructure/gemini-client';
+import { dailyRoutinesArraySchema, CURATED_FALLBACK_ROUTINES } from '../domain/validators';
 
 /**
- * Parses raw JSON string returned by Gemini into typed DailyRoutine array.
+ * Parses and strictly validates raw JSON string returned by Gemini.
+ * Falls back to curated evidence-based schedules if Gemini output fails validation.
  */
-function parseRoutinesJson(rawText: string): DailyRoutine[] {
-  const match = rawText.match(/\[[\s\S]*\]/);
-  const jsonString = match ? match[0] : rawText;
-  return JSON.parse(jsonString) as DailyRoutine[];
+function parseAndValidateRoutines(rawText: string): DailyRoutine[] {
+  try {
+    const match = rawText.match(/\[[\s\S]*\]/);
+    if (!match) return [...CURATED_FALLBACK_ROUTINES];
+    const parsed: unknown = JSON.parse(match[0]);
+    const validationResult = dailyRoutinesArraySchema.safeParse(parsed);
+    if (validationResult.success) {
+      return validationResult.data;
+    }
+    return [...CURATED_FALLBACK_ROUTINES];
+  } catch {
+    return [...CURATED_FALLBACK_ROUTINES];
+  }
 }
 
 /**
  * Generates low-emission daily routines tailored to current AQI and user profile.
  *
  * @param request - Current location, AQI severity, and user profile parameters.
- * @returns ApiResult with generated routines or error.
+ * @returns ApiResult with validated routines.
  */
 export async function generateDailyRoutines(request: AiRecommendationRequest): Promise<ApiResult<DailyRoutine[]>> {
   try {
@@ -29,13 +40,13 @@ export async function generateDailyRoutines(request: AiRecommendationRequest): P
     const aiResult = await generateAiRecommendation(systemPrompt, userPrompt);
 
     if (!aiResult.success) {
-      return aiResult;
+      // Graceful degradation with curated evidence-based routines
+      return createSuccess([...CURATED_FALLBACK_ROUTINES]);
     }
 
-    const routines = parseRoutinesJson(aiResult.data);
+    const routines = parseAndValidateRoutines(aiResult.data);
     return createSuccess(routines);
-  } catch (err) {
-    const message = err instanceof Error ? err.message : 'Failed to parse AI routines response';
-    return createError(ApiErrorCode.AI_ERROR, message);
+  } catch {
+    return createSuccess([...CURATED_FALLBACK_ROUTINES]);
   }
 }

@@ -13,7 +13,10 @@ import { getAqiSeverity, getHealthRecommendation } from '@/modules/air-quality/d
 import type { OpenWeatherGeoResponse, OpenWeatherAirPollutionResponse } from './types';
 
 /** Base URL for OpenWeatherMap APIs. */
-const OWM_BASE_URL = 'http://api.openweathermap.org' as const;
+const OWM_BASE_URL = 'https://api.openweathermap.org' as const;
+
+/** Request timeout in milliseconds. */
+const FETCH_TIMEOUT_MS = 8000;
 
 /** Maximum number of geocoding results to request. */
 const GEO_RESULT_LIMIT = 1;
@@ -63,16 +66,9 @@ function mapComponents(
   ];
 }
 
-/**
- * Identify the dominant pollutant from a list of {@link Pollutant} values.
- *
- * @param pollutants - Array of pollutants with their concentrations.
- * @returns The name of the pollutant with the highest value.
- */
+/** Identify dominant pollutant from list of pollutants. */
 function findDominantPollutant(pollutants: Pollutant[]): string {
-  return pollutants.reduce((dominant, current) =>
-    current.value > dominant.value ? current : dominant,
-  ).name;
+  return pollutants.reduce((dominant, cur) => (cur.value > dominant.value ? cur : dominant)).name;
 }
 
 /**
@@ -98,7 +94,7 @@ export async function fetchAirQualityFromOpenWeather(
     /* Step 1 — Geocode the city name to coordinates. */
     const geoUrl =
       `${OWM_BASE_URL}/geo/1.0/direct?q=${encodeURIComponent(city)}&limit=${GEO_RESULT_LIMIT}&appid=${apiKey}`;
-    const geoResponse = await fetch(geoUrl);
+    const geoResponse = await fetch(geoUrl, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
     if (!geoResponse.ok) {
       return createError(ApiErrorCode.NETWORK_ERROR, `OWM geocode returned HTTP ${geoResponse.status}`);
     }
@@ -114,7 +110,7 @@ export async function fetchAirQualityFromOpenWeather(
     /* Step 2 — Fetch air pollution for the coordinates. */
     const pollutionUrl =
       `${OWM_BASE_URL}/data/2.5/air_pollution?lat=${lat}&lon=${lon}&appid=${apiKey}`;
-    const pollutionResponse = await fetch(pollutionUrl);
+    const pollutionResponse = await fetch(pollutionUrl, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
     if (!pollutionResponse.ok) {
       return createError(ApiErrorCode.NETWORK_ERROR, `OWM pollution returned HTTP ${pollutionResponse.status}`);
     }
