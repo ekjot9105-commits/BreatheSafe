@@ -1,5 +1,13 @@
 # 🌬️ BreatheSafe — Winter Smog & Urban Air Quality Assistant
 
+[![CI](https://github.com/ekjot9105-commits/BreatheSafe/actions/workflows/ci.yml/badge.svg)](https://github.com/ekjot9105-commits/BreatheSafe/actions/workflows/ci.yml)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue.svg)
+![Next.js](https://img.shields.io/badge/Next.js-16.4-black.svg)
+![React](https://img.shields.io/badge/React-19.0-61dafb.svg)
+![TailwindCSS](https://img.shields.io/badge/TailwindCSS-v4-38bdf8.svg)
+![Tests](https://img.shields.io/badge/Tests-29%20Passing-brightgreen.svg)
+![WCAG](https://img.shields.io/badge/Accessibility-WCAG%202.2%20AA-success.svg)
+
 > **Google JPrompt War — Challenge 6 Solution**  
 > A production-ready, fully deployed GenAI-powered assistant helping families and vulnerable communities navigate severe winter smog and urban air pollution with live sensor telemetry, personalized routines, and quantified impact metrics.
 
