@@ -22,7 +22,7 @@ const GENERATION_TEMPERATURE = 0.3;
 const GENERATION_TOP_P = 0.8;
 
 /** Maximum tokens the model may emit per request. */
-const GENERATION_MAX_OUTPUT_TOKENS = 2048;
+const GENERATION_MAX_OUTPUT_TOKENS = 1024;
 
 /**
  * Generate an AI recommendation by sending system and user prompts to Gemini.

@@ -5,7 +5,7 @@
 ![Next.js](https://img.shields.io/badge/Next.js-16.4-black.svg)
 ![React](https://img.shields.io/badge/React-19.0-61dafb.svg)
 ![TailwindCSS](https://img.shields.io/badge/TailwindCSS-v4-38bdf8.svg)
-![Tests](https://img.shields.io/badge/Tests-47%20Passing-brightgreen.svg)
+![Tests](https://img.shields.io/badge/Tests-49%20Passing-brightgreen.svg)
 ![Coverage](https://img.shields.io/badge/Coverage-99%25%20Domain-brightgreen.svg)
 ![WCAG](https://img.shields.io/badge/Accessibility-WCAG%202.2%20AA-success.svg)
 
@@ -23,7 +23,7 @@
 | **Security** | **MEDIUM** | Zero client-side API key leakage (BFF Architecture), strict input validation with Zod schemas on all API routes, token-bucket rate limiting, regex-based AI output sanitizer (XSS protection), hardened Content-Security-Policy and HTTP security headers. |
 | **Accessibility (a11y)** | — | Fully compliant with WCAG 2.2 AA standards: semantic landmarks (`<nav>`, `<main>`, `<article>`, `<section>`, `<footer>`), visible skip-navigation links, explicit ARIA labels on all inputs and buttons, ARIA live regions for dynamic content, `role="meter"` with ARIA attributes, 4.5:1 color contrast, and reduced-motion media query support. |
 | **Efficiency** | **MEDIUM** | In-memory generic TTL caching (5-minute window for external air quality APIs), server components by default, Turbopack tree-shaking, bounded submit-driven location search, and lightweight Lucide icons. |
-| **Testing** | — | Vitest test suite covering 100% of domain business logic, calculators, rate limiters, caches, sanitizers, and React components. 47 automated tests passing with zero failures and >94% branch coverage. |
+| **Testing** | — | Vitest test suite covering 100% of domain business logic, calculators, rate limiters, caches, sanitizers, and React components. 49 automated tests passing with zero failures and >94% branch coverage. |
 
 ---
 
@@ -142,7 +142,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 npm test
 npm run test:coverage
 ```
-Runs all 47 unit, domain, and RTL component tests with full test coverage report.
+Runs all 49 unit, domain, and RTL component tests with full test coverage report.
 
 ### 6. Production Build & Verification
 ```bash
@@ -177,3 +177,4 @@ npm start
 ## 📄 License
 
 Open-source under the BreatheSafe license. See `LICENSE` for terms.
+

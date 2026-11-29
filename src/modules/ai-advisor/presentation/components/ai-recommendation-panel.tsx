@@ -52,8 +52,8 @@ export function AiRecommendationPanel<T>({
   const [reading, setReading] = useState<AirQualityReading | null>(null);
 
   const triggerGenerate = useCallback(
-    (current: AirQualityReading) => {
-      generate(createAdvisorRequest(current));
+    (current: AirQualityReading, force = false) => {
+      generate(createAdvisorRequest(current), force);
     },
     [generate],
   );
@@ -102,7 +102,7 @@ export function AiRecommendationPanel<T>({
         {reading && (
           <button
             type="button"
-            onClick={() => triggerGenerate(reading)}
+            onClick={() => triggerGenerate(reading, true)}
             disabled={loading}
             className="inline-flex items-center gap-2 self-start rounded-2xl bg-[var(--color-primary)] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:opacity-90 disabled:opacity-50"
           >
@@ -137,7 +137,7 @@ export function AiRecommendationPanel<T>({
 
       {loading && <LoadingSkeleton lines={6} className="py-8" />}
       {error && (
-        <ErrorDisplay message={error} onRetry={() => reading && triggerGenerate(reading)} />
+        <ErrorDisplay message={error} onRetry={() => reading && triggerGenerate(reading, true)} />
       )}
 
       {data && !loading && (
