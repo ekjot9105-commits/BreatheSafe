@@ -13,7 +13,10 @@ export interface LoadingSkeletonProps {
 /**
  * Renders an animated placeholder loading skeleton compliant with screen readers.
  */
-export function LoadingSkeleton({ lines = 3, className = '' }: LoadingSkeletonProps): React.JSX.Element {
+export function LoadingSkeleton({
+  lines = 3,
+  className = '',
+}: LoadingSkeletonProps): React.JSX.Element {
   return (
     <div
       role="status"

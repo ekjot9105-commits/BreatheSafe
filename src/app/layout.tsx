@@ -14,7 +14,15 @@ import { APP_NAME, APP_DESCRIPTION } from '@/shared/constants/app';
 export const metadata: Metadata = {
   title: `${APP_NAME} — Winter Smog & Urban Air Quality Assistant`,
   description: APP_DESCRIPTION,
-  keywords: ['smog', 'AQI', 'air pollution', 'winter pollution', 'clean air', 'Gemini AI', 'health'],
+  keywords: [
+    'smog',
+    'AQI',
+    'air pollution',
+    'winter pollution',
+    'clean air',
+    'Gemini AI',
+    'health',
+  ],
 };
 
 export const viewport: Viewport = {

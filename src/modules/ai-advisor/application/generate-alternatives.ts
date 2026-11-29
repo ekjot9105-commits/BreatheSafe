@@ -7,7 +7,10 @@ import { createSuccess } from '@/shared/types/api';
 import type { SustainableAlternative, AiRecommendationRequest } from '../domain/entities';
 import { buildAlternativesPrompt } from '../domain/prompt-templates';
 import { generateAiRecommendation } from '../infrastructure/gemini-client';
-import { sustainableAlternativesArraySchema, CURATED_FALLBACK_ALTERNATIVES } from '../domain/validators';
+import {
+  sustainableAlternativesArraySchema,
+  CURATED_FALLBACK_ALTERNATIVES,
+} from '../domain/validators';
 
 /** Parses and strictly validates raw JSON string into typed SustainableAlternative array. */
 function parseAndValidateAlternatives(rawText: string): SustainableAlternative[] {
@@ -31,7 +34,9 @@ function parseAndValidateAlternatives(rawText: string): SustainableAlternative[]
  * @param request - AQI and location request parameters.
  * @returns ApiResult with validated sustainable alternatives.
  */
-export async function generateAlternatives(request: AiRecommendationRequest): Promise<ApiResult<SustainableAlternative[]>> {
+export async function generateAlternatives(
+  request: AiRecommendationRequest,
+): Promise<ApiResult<SustainableAlternative[]>> {
   try {
     const { systemPrompt, userPrompt } = buildAlternativesPrompt(request);
     const aiResult = await generateAiRecommendation(systemPrompt, userPrompt);

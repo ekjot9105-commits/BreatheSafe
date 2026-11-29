@@ -17,12 +17,14 @@ const requestSchema = z.object({
   aqi: z.number().int().min(0),
   severity: z.string().min(1),
   dominantPollutant: z.string().min(1),
-  userProfile: z.object({
-    householdSize: z.number().optional(),
-    commuteType: z.string().optional(),
-    cookingFuel: z.string().optional(),
-    healthConditions: z.array(z.string()).optional(),
-  }).optional(),
+  userProfile: z
+    .object({
+      householdSize: z.number().optional(),
+      commuteType: z.string().optional(),
+      cookingFuel: z.string().optional(),
+      healthConditions: z.array(z.string()).optional(),
+    })
+    .optional(),
 });
 
 /**
@@ -31,8 +33,11 @@ const requestSchema = z.object({
 export async function POST(request: NextRequest): Promise<NextResponse> {
   if (!rateLimiter.consume(1)) {
     return NextResponse.json(
-      { success: false, error: { code: 'RATE_LIMITED', message: 'AI rate limit exceeded. Please wait a moment.' } },
-      { status: 429 }
+      {
+        success: false,
+        error: { code: 'RATE_LIMITED', message: 'AI rate limit exceeded. Please wait a moment.' },
+      },
+      { status: 429 },
     );
   }
 
@@ -42,8 +47,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
     if (!parseResult.success) {
       return NextResponse.json(
-        { success: false, error: { code: 'VALIDATION_ERROR', message: 'Invalid request payload.' } },
-        { status: 400 }
+        {
+          success: false,
+          error: { code: 'VALIDATION_ERROR', message: 'Invalid request payload.' },
+        },
+        { status: 400 },
       );
     }
 
@@ -52,7 +60,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   } catch {
     return NextResponse.json(
       { success: false, error: { code: 'INTERNAL_ERROR', message: 'Malformed JSON payload.' } },
-      { status: 400 }
+      { status: 400 },
     );
   }
 }

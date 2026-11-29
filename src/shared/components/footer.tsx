@@ -17,9 +17,7 @@ export function Footer(): React.JSX.Element {
           <Wind className="h-5 w-5 text-[var(--color-primary)]" aria-hidden="true" />
           <span>{APP_NAME}</span>
         </div>
-        <p>
-          Powered by Google Gemini 2.0 Flash AI &amp; World Air Quality Index (WAQI).
-        </p>
+        <p>Powered by Google Gemini 2.0 Flash AI &amp; World Air Quality Index (WAQI).</p>
         <p>&copy; {new Date().getFullYear()} BreatheSafe. Open for communities.</p>
       </div>
     </footer>

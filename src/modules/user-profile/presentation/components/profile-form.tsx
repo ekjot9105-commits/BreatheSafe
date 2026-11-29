@@ -9,6 +9,7 @@ import { useUserProfile } from '../hooks/use-user-profile';
 import { CommuteType, CookingFuel } from '@/modules/user-profile/domain/entities';
 import type { UserProfile, FamilyMember } from '@/modules/user-profile/domain/entities';
 import { FamilyMemberEditor } from './family-member-editor';
+import { HouseholdSettings } from './household-settings';
 
 export function ProfileForm(): React.JSX.Element {
   const { profile, updateProfile, loading } = useUserProfile();
@@ -53,11 +54,18 @@ export function ProfileForm(): React.JSX.Element {
   if (loading) return <div className="p-4 text-center">Loading profile...</div>;
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 max-w-2xl mx-auto rounded-3xl border border-[var(--color-border)] bg-[var(--color-card)] p-8 shadow-sm">
+    <form
+      onSubmit={handleSubmit}
+      className="space-y-6 max-w-2xl mx-auto rounded-3xl border border-[var(--color-border)] bg-[var(--color-card)] p-8 shadow-sm"
+    >
       <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-4">
         <div>
-          <h2 className="text-xl font-bold text-[var(--color-card-foreground)]">Family &amp; Community Profile</h2>
-          <p className="text-xs text-[var(--color-muted-foreground)]">Enables personalized AI routines tailored to vulnerable members.</p>
+          <h2 className="text-xl font-bold text-[var(--color-card-foreground)]">
+            Family &amp; Community Profile
+          </h2>
+          <p className="text-xs text-[var(--color-muted-foreground)]">
+            Enables personalized AI routines tailored to vulnerable members.
+          </p>
         </div>
         {savedSuccess && (
           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
@@ -68,7 +76,10 @@ export function ProfileForm(): React.JSX.Element {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="user-name" className="block text-xs font-bold uppercase tracking-wider text-[var(--color-muted-foreground)]">
+          <label
+            htmlFor="user-name"
+            className="block text-xs font-bold uppercase tracking-wider text-[var(--color-muted-foreground)]"
+          >
             Primary Contact Name
           </label>
           <input
@@ -82,7 +93,10 @@ export function ProfileForm(): React.JSX.Element {
           />
         </div>
         <div>
-          <label htmlFor="user-city" className="block text-xs font-bold uppercase tracking-wider text-[var(--color-muted-foreground)]">
+          <label
+            htmlFor="user-city"
+            className="block text-xs font-bold uppercase tracking-wider text-[var(--color-muted-foreground)]"
+          >
             Home City
           </label>
           <input
@@ -97,55 +111,14 @@ export function ProfileForm(): React.JSX.Element {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div>
-          <label htmlFor="household-size" className="block text-xs font-bold uppercase tracking-wider text-[var(--color-muted-foreground)]">
-            Household Size
-          </label>
-          <input
-            id="household-size"
-            type="number"
-            min={1}
-            max={20}
-            value={householdSize}
-            onChange={(e) => setHouseholdSize(parseInt(e.target.value) || 1)}
-            className="mt-1 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] p-3 text-sm"
-          />
-        </div>
-        <div>
-          <label htmlFor="commute-type" className="block text-xs font-bold uppercase tracking-wider text-[var(--color-muted-foreground)]">
-            Commute Mode
-          </label>
-          <select
-            id="commute-type"
-            value={commuteType}
-            onChange={(e) => setCommuteType(e.target.value as CommuteType)}
-            className="mt-1 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] p-3 text-sm"
-          >
-            <option value={CommuteType.CAR}>Personal Car</option>
-            <option value={CommuteType.PUBLIC_TRANSIT}>Public Transit (Metro/Bus)</option>
-            <option value={CommuteType.BICYCLE}>Bicycle</option>
-            <option value={CommuteType.WALKING}>Walking</option>
-            <option value={CommuteType.WORK_FROM_HOME}>Remote / Work from home</option>
-          </select>
-        </div>
-        <div>
-          <label htmlFor="cooking-fuel" className="block text-xs font-bold uppercase tracking-wider text-[var(--color-muted-foreground)]">
-            Primary Fuel
-          </label>
-          <select
-            id="cooking-fuel"
-            value={cookingFuel}
-            onChange={(e) => setCookingFuel(e.target.value as CookingFuel)}
-            className="mt-1 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] p-3 text-sm"
-          >
-            <option value={CookingFuel.LPG}>LPG Cylinder</option>
-            <option value={CookingFuel.ELECTRIC}>Induction / Electric</option>
-            <option value={CookingFuel.PIPED_GAS}>Piped Natural Gas (PNG)</option>
-            <option value={CookingFuel.BIOMASS}>Biomass / Wood</option>
-          </select>
-        </div>
-      </div>
+      <HouseholdSettings
+        householdSize={householdSize}
+        setHouseholdSize={setHouseholdSize}
+        commuteType={commuteType}
+        setCommuteType={setCommuteType}
+        cookingFuel={cookingFuel}
+        setCookingFuel={setCookingFuel}
+      />
 
       <FamilyMemberEditor members={familyMembers} onChange={setFamilyMembers} />
 

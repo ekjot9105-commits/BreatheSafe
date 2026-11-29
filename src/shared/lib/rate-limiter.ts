@@ -79,10 +79,7 @@ export class RateLimiter {
     const elapsedSeconds = elapsedMs / MILLISECONDS_PER_SECOND;
     const tokensToAdd = elapsedSeconds * this.refillRatePerSecond;
 
-    this.currentTokens = Math.min(
-      this.maxTokens,
-      this.currentTokens + tokensToAdd
-    );
+    this.currentTokens = Math.min(this.maxTokens, this.currentTokens + tokensToAdd);
     this.lastRefillTime = now;
   }
 }

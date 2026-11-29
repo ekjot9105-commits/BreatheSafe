@@ -4,7 +4,11 @@
 
 import React from 'react';
 import type { AqiSeverity } from '@/modules/air-quality/domain/entities';
-import { getAqiColor, getAqiLabel, getAqiTextColor } from '@/modules/air-quality/domain/aqi-calculator';
+import {
+  getAqiColor,
+  getAqiLabel,
+  getAqiTextColor,
+} from '@/modules/air-quality/domain/aqi-calculator';
 
 export interface AqiGaugeProps {
   readonly aqi: number;

@@ -55,6 +55,6 @@ export async function getAirQuality(city: string): Promise<ApiResult<AirQualityR
   // 4. Return meaningful error if both sources fail
   return createError(
     ApiErrorCode.NETWORK_ERROR,
-    `Unable to retrieve air quality for "${city}". Error: ${waqiResult.error.message}`
+    `Unable to retrieve air quality for "${city}". Error: ${waqiResult.error.message}`,
   );
 }

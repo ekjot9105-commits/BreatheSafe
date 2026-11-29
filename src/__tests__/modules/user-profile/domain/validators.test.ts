@@ -12,9 +12,7 @@ describe('user-profile validators', () => {
       name: 'Sarah Connor',
       city: 'Delhi',
       householdSize: 4,
-      familyMembers: [
-        { name: 'John', age: 12, healthConditions: [HealthCondition.ASTHMA] },
-      ],
+      familyMembers: [{ name: 'John', age: 12, healthConditions: [HealthCondition.ASTHMA] }],
       commuteType: CommuteType.PUBLIC_TRANSIT,
       cookingFuel: CookingFuel.ELECTRIC,
       createdAt: new Date().toISOString(),

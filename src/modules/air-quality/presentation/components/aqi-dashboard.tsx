@@ -51,8 +51,11 @@ export function AqiDashboard(): React.JSX.Element {
                   {data.healthRecommendation}
                 </p>
                 <div className="mt-6 rounded-2xl bg-[var(--color-muted)] p-4 text-sm text-[var(--color-muted-foreground)]">
-                  <span className="font-semibold text-[var(--color-card-foreground)]">Dominant Factor: </span>
-                  {data.dominantPollutant.toUpperCase()} is the primary driver of today&apos;s air quality.
+                  <span className="font-semibold text-[var(--color-card-foreground)]">
+                    Dominant Factor:{' '}
+                  </span>
+                  {data.dominantPollutant.toUpperCase()} is the primary driver of today&apos;s air
+                  quality.
                 </div>
               </div>
 
@@ -73,7 +76,8 @@ export function AqiDashboard(): React.JSX.Element {
               <h3 className="text-lg font-bold">GenAI Smog Navigation Assistants</h3>
             </div>
             <p className="mt-1 text-sm text-[var(--color-muted-foreground)]">
-              Generate routines, indoor purification plans, and tailored alternatives based on your profile and {data.location}&apos;s live {data.aqi} AQI.
+              Generate routines, indoor purification plans, and tailored alternatives based on your
+              profile and {data.location}&apos;s live {data.aqi} AQI.
             </p>
 
             <div className="mt-6 grid gap-4 sm:grid-cols-3">
@@ -88,7 +92,9 @@ export function AqiDashboard(): React.JSX.Element {
                     </span>
                     <ArrowRight className="h-4 w-4 text-[var(--color-muted-foreground)] transition group-hover:translate-x-1" />
                   </div>
-                  <h4 className="mt-3 font-bold text-[var(--color-card-foreground)]">Daily Routines</h4>
+                  <h4 className="mt-3 font-bold text-[var(--color-card-foreground)]">
+                    Daily Routines
+                  </h4>
                   <p className="mt-1 text-xs text-[var(--color-muted-foreground)]">
                     Low-emission timed schedules minimizing heavy smog exposure.
                   </p>
@@ -106,7 +112,9 @@ export function AqiDashboard(): React.JSX.Element {
                     </span>
                     <ArrowRight className="h-4 w-4 text-[var(--color-muted-foreground)] transition group-hover:translate-x-1" />
                   </div>
-                  <h4 className="mt-3 font-bold text-[var(--color-card-foreground)]">Indoor Air Hacks</h4>
+                  <h4 className="mt-3 font-bold text-[var(--color-card-foreground)]">
+                    Indoor Air Hacks
+                  </h4>
                   <p className="mt-1 text-xs text-[var(--color-muted-foreground)]">
                     DIY purification, smart sealing, and indoor air management.
                   </p>
@@ -124,7 +132,9 @@ export function AqiDashboard(): React.JSX.Element {
                     </span>
                     <ArrowRight className="h-4 w-4 text-[var(--color-muted-foreground)] transition group-hover:translate-x-1" />
                   </div>
-                  <h4 className="mt-3 font-bold text-[var(--color-card-foreground)]">Sustainable Choices</h4>
+                  <h4 className="mt-3 font-bold text-[var(--color-card-foreground)]">
+                    Sustainable Choices
+                  </h4>
                   <p className="mt-1 text-xs text-[var(--color-muted-foreground)]">
                     Direct replacements for high-emission winter heating and commuting.
                   </p>

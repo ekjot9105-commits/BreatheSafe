@@ -8,16 +8,7 @@
 import React, { useState, useCallback } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import {
-  Wind,
-  Home,
-  CalendarDays,
-  House,
-  Leaf,
-  BarChart3,
-  Menu,
-  X,
-} from 'lucide-react';
+import { Wind, Home, CalendarDays, House, Leaf, BarChart3, Menu, X } from 'lucide-react';
 import { ROUTES } from '@/shared/constants/app';
 
 /** Navigation item definition */
@@ -59,7 +50,10 @@ export function Navbar(): React.JSX.Element {
 
   return (
     <header className="sticky top-0 z-50 border-b border-[var(--color-border)] bg-[var(--color-card)]">
-      <nav aria-label="Main navigation" className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
+      <nav
+        aria-label="Main navigation"
+        className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3"
+      >
         <Link
           href={ROUTES.HOME}
           className="flex items-center gap-2 text-xl font-bold text-[var(--color-primary)]"

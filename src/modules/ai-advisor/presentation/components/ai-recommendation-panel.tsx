@@ -4,7 +4,7 @@
  */
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { Sparkles, RefreshCw, AlertTriangle, ArrowLeft } from 'lucide-react';
 import { useAiAdvisor } from '../hooks/use-ai-advisor';
@@ -23,6 +23,24 @@ export interface AiRecommendationPanelProps<T> {
   readonly gridClass?: string;
 }
 
+function createAdvisorRequest(reading: AirQualityReading): AiRecommendationRequest {
+  const profile = loadProfile();
+  return {
+    city: reading.location,
+    aqi: reading.aqi,
+    severity: reading.severity,
+    dominantPollutant: reading.dominantPollutant,
+    userProfile: profile
+      ? {
+          householdSize: profile.householdSize,
+          commuteType: profile.commuteType,
+          cookingFuel: profile.cookingFuel,
+          healthConditions: profile.familyMembers?.flatMap((m) => m.healthConditions) ?? [],
+        }
+      : undefined,
+  };
+}
+
 export function AiRecommendationPanel<T>({
   title,
   description,
@@ -33,6 +51,13 @@ export function AiRecommendationPanel<T>({
   const { data, loading, error, generate } = useAiAdvisor<T>(endpoint);
   const [reading, setReading] = useState<AirQualityReading | null>(null);
 
+  const triggerGenerate = useCallback(
+    (current: AirQualityReading) => {
+      generate(createAdvisorRequest(current));
+    },
+    [generate],
+  );
+
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const stored = sessionStorage.getItem('breathe-safe-current-reading');
@@ -40,53 +65,21 @@ export function AiRecommendationPanel<T>({
 
     try {
       const parsed = JSON.parse(stored) as Partial<AirQualityReading>;
-      if (parsed.location && typeof parsed.aqi === 'number' && parsed.severity && parsed.dominantPollutant) {
-        const validatedReading = parsed as AirQualityReading;
-        const timer = setTimeout(() => setReading(validatedReading), 0);
-        const profile = loadProfile();
-
-        const req: AiRecommendationRequest = {
-          city: validatedReading.location,
-          aqi: validatedReading.aqi,
-          severity: validatedReading.severity,
-          dominantPollutant: validatedReading.dominantPollutant,
-          userProfile: profile
-            ? {
-                householdSize: profile.householdSize,
-                commuteType: profile.commuteType,
-                cookingFuel: profile.cookingFuel,
-                healthConditions: profile.familyMembers?.flatMap((m) => m.healthConditions) ?? [],
-              }
-            : undefined,
-        };
-
-        generate(req);
+      if (
+        parsed.location &&
+        typeof parsed.aqi === 'number' &&
+        parsed.severity &&
+        parsed.dominantPollutant
+      ) {
+        const validated = parsed as AirQualityReading;
+        const timer = setTimeout(() => setReading(validated), 0);
+        triggerGenerate(validated);
         return () => clearTimeout(timer);
       }
     } catch {
       // Ignore corrupt session state
     }
-  }, [generate]);
-
-  const handleManualGenerate = () => {
-    if (!reading) return;
-    const profile = loadProfile();
-    const req: AiRecommendationRequest = {
-      city: reading.location,
-      aqi: reading.aqi,
-      severity: reading.severity,
-      dominantPollutant: reading.dominantPollutant,
-      userProfile: profile
-        ? {
-            householdSize: profile.householdSize,
-            commuteType: profile.commuteType,
-            cookingFuel: profile.cookingFuel,
-            healthConditions: profile.familyMembers?.flatMap((m) => m.healthConditions) ?? [],
-          }
-        : undefined,
-    };
-    generate(req);
-  };
+  }, [triggerGenerate]);
 
   return (
     <div className="space-y-8">
@@ -101,17 +94,23 @@ export function AiRecommendationPanel<T>({
           <h1 className="text-3xl font-extrabold tracking-tight text-[var(--color-card-foreground)]">
             {title}
           </h1>
-          <p className="mt-1 text-sm text-[var(--color-muted-foreground)] max-w-2xl">{description}</p>
+          <p className="mt-1 text-sm text-[var(--color-muted-foreground)] max-w-2xl">
+            {description}
+          </p>
         </div>
 
         {reading && (
           <button
             type="button"
-            onClick={handleManualGenerate}
+            onClick={() => triggerGenerate(reading)}
             disabled={loading}
             className="inline-flex items-center gap-2 self-start rounded-2xl bg-[var(--color-primary)] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:opacity-90 disabled:opacity-50"
           >
-            {loading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+            {loading ? (
+              <RefreshCw className="h-4 w-4 animate-spin" />
+            ) : (
+              <Sparkles className="h-4 w-4" />
+            )}
             <span>{loading ? 'Synthesizing...' : 'Regenerate Plan'}</span>
           </button>
         )}
@@ -124,7 +123,8 @@ export function AiRecommendationPanel<T>({
             <span>Telemetry Required</span>
           </div>
           <p className="mt-1 text-sm">
-            Please search for your city on the Home Dashboard to load verified ground-station telemetry.
+            Please search for your city on the Home Dashboard to load verified ground-station
+            telemetry.
           </p>
           <Link
             href={ROUTES.HOME}
@@ -136,11 +136,16 @@ export function AiRecommendationPanel<T>({
       )}
 
       {loading && <LoadingSkeleton lines={6} className="py-8" />}
-
-      {error && <ErrorDisplay message={error} onRetry={handleManualGenerate} />}
+      {error && (
+        <ErrorDisplay message={error} onRetry={() => reading && triggerGenerate(reading)} />
+      )}
 
       {data && !loading && (
-        <div role="region" aria-live="polite" className={`${gridClass} animate-in fade-in duration-300`}>
+        <div
+          role="region"
+          aria-live="polite"
+          className={`${gridClass} animate-in fade-in duration-300`}
+        >
           {data.map((item, index) => (
             <React.Fragment key={`rec-${index}`}>{renderItem(item, index)}</React.Fragment>
           ))}

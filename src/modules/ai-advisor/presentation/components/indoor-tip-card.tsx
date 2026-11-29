@@ -28,9 +28,7 @@ export function IndoorTipCard({ tip }: IndoorTipCardProps): React.JSX.Element {
           </span>
         </div>
 
-        <h3 className="mt-3 text-lg font-bold text-[var(--color-card-foreground)]">
-          {tip.title}
-        </h3>
+        <h3 className="mt-3 text-lg font-bold text-[var(--color-card-foreground)]">{tip.title}</h3>
         <p className="mt-2 text-sm leading-relaxed text-[var(--color-muted-foreground)]">
           {tip.description}
         </p>
@@ -43,7 +41,10 @@ export function IndoorTipCard({ tip }: IndoorTipCardProps): React.JSX.Element {
             <ul className="mt-2 space-y-1 text-xs text-[var(--color-muted-foreground)]">
               {tip.items.map((item, idx) => (
                 <li key={idx} className="flex items-center gap-2">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" aria-hidden="true" />
+                  <CheckCircle2
+                    className="h-3.5 w-3.5 text-emerald-500 shrink-0"
+                    aria-hidden="true"
+                  />
                   <span>{item}</span>
                 </li>
               ))}

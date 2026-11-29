@@ -9,7 +9,10 @@ import type { ApiResult } from '@/shared/types/api';
 import { createSuccess, createError, ApiErrorCode } from '@/shared/types/api';
 import { serverEnv } from '@/shared/lib/env';
 import type { AirQualityReading, Pollutant } from '@/modules/air-quality/domain/entities';
-import { getAqiSeverity, getHealthRecommendation } from '@/modules/air-quality/domain/aqi-calculator';
+import {
+  getAqiSeverity,
+  getHealthRecommendation,
+} from '@/modules/air-quality/domain/aqi-calculator';
 import type { WaqiApiResponse } from './types';
 
 /** Base URL for the WAQI REST API. */
@@ -27,17 +30,13 @@ const KNOWN_POLLUTANT_KEYS = ['pm25', 'pm10', 'no2', 'o3', 'co', 'so2'] as const
  * @param iaqi - Individual AQI sub-index map from the WAQI response.
  * @returns An array of {@link Pollutant} entries for every recognised key present.
  */
-function mapPollutants(
-  iaqi: Record<string, { readonly v: number }>,
-): Pollutant[] {
-  return KNOWN_POLLUTANT_KEYS
-    .filter((key) => key in iaqi)
-    .map((key) => ({
-      code: key,
-      name: key.toUpperCase().replace('25', '2.5'),
-      value: iaqi[key]!.v,
-      unit: 'µg/m³',
-    }));
+function mapPollutants(iaqi: Record<string, { readonly v: number }>): Pollutant[] {
+  return KNOWN_POLLUTANT_KEYS.filter((key) => key in iaqi).map((key) => ({
+    code: key,
+    name: key.toUpperCase().replace('25', '2.5'),
+    value: iaqi[key]!.v,
+    unit: 'µg/m³',
+  }));
 }
 
 /**
@@ -48,30 +47,40 @@ function mapPollutants(
  * @param city - City name or WAQI station identifier (e.g. `"london"`, `"jaipur rajasthan"`).
  * @returns A discriminated {@link ApiResult} wrapping an {@link AirQualityReading} on success.
  */
-export async function fetchAirQualityFromWaqi(
-  city: string,
-): Promise<ApiResult<AirQualityReading>> {
+export async function fetchAirQualityFromWaqi(city: string): Promise<ApiResult<AirQualityReading>> {
   try {
     const token = serverEnv.WAQI_API_TOKEN;
 
     // 1. Try direct feed endpoint
     const directUrl = `${WAQI_BASE_URL}/feed/${encodeURIComponent(city)}/?token=${token}`;
-    const directResponse = await fetch(directUrl, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+    const directResponse = await fetch(directUrl, {
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
 
     if (directResponse.ok) {
       const directJson: WaqiApiResponse = await directResponse.json();
-      if (directJson.status === 'ok' && directJson.data && typeof directJson.data.aqi === 'number') {
+      if (
+        directJson.status === 'ok' &&
+        directJson.data &&
+        typeof directJson.data.aqi === 'number'
+      ) {
         return createSuccess(buildAirQualityReading(directJson.data));
       }
     }
 
     // 2. Fallback: Search WAQI for matching station
     const searchUrl = `${WAQI_BASE_URL}/search/?token=${token}&keyword=${encodeURIComponent(city)}`;
-    const searchResponse = await fetch(searchUrl, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+    const searchResponse = await fetch(searchUrl, {
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
 
     if (searchResponse.ok) {
       const searchJson = await searchResponse.json();
-      if (searchJson.status === 'ok' && Array.isArray(searchJson.data) && searchJson.data.length > 0) {
+      if (
+        searchJson.status === 'ok' &&
+        Array.isArray(searchJson.data) &&
+        searchJson.data.length > 0
+      ) {
         // Find first station with valid numeric AQI and UID
         interface SearchStation {
           uid?: number;
@@ -79,16 +88,22 @@ export async function fetchAirQualityFromWaqi(
           station?: { name?: string };
         }
         const stations = searchJson.data as SearchStation[];
-        const validStation = stations.find(
-          (s) => s.uid && s.aqi && s.aqi !== '-' && !isNaN(Number(s.aqi))
-        ) ?? stations[0];
+        const validStation =
+          stations.find((s) => s.uid && s.aqi && s.aqi !== '-' && !isNaN(Number(s.aqi))) ??
+          stations[0];
 
         if (validStation?.uid) {
           const stationUrl = `${WAQI_BASE_URL}/feed/@${validStation.uid}/?token=${token}`;
-          const stationResponse = await fetch(stationUrl, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+          const stationResponse = await fetch(stationUrl, {
+            signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+          });
           if (stationResponse.ok) {
             const stationJson: WaqiApiResponse = await stationResponse.json();
-            if (stationJson.status === 'ok' && stationJson.data && typeof stationJson.data.aqi === 'number') {
+            if (
+              stationJson.status === 'ok' &&
+              stationJson.data &&
+              typeof stationJson.data.aqi === 'number'
+            ) {
               return createSuccess(buildAirQualityReading(stationJson.data));
             }
           }
@@ -100,16 +115,25 @@ export async function fetchAirQualityFromWaqi(
     const simplifiedCity = city.split(/[, ]+/)[0]?.trim();
     if (simplifiedCity && simplifiedCity.toLowerCase() !== city.toLowerCase()) {
       const simplifiedUrl = `${WAQI_BASE_URL}/feed/${encodeURIComponent(simplifiedCity)}/?token=${token}`;
-      const simplifiedResponse = await fetch(simplifiedUrl, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+      const simplifiedResponse = await fetch(simplifiedUrl, {
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      });
       if (simplifiedResponse.ok) {
         const simplifiedJson: WaqiApiResponse = await simplifiedResponse.json();
-        if (simplifiedJson.status === 'ok' && simplifiedJson.data && typeof simplifiedJson.data.aqi === 'number') {
+        if (
+          simplifiedJson.status === 'ok' &&
+          simplifiedJson.data &&
+          typeof simplifiedJson.data.aqi === 'number'
+        ) {
           return createSuccess(buildAirQualityReading(simplifiedJson.data));
         }
       }
     }
 
-    return createError(ApiErrorCode.NOT_FOUND, `No active air quality station found for "${city}" on WAQI`);
+    return createError(
+      ApiErrorCode.NOT_FOUND,
+      `No active air quality station found for "${city}" on WAQI`,
+    );
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown WAQI fetch error';
     return createError(ApiErrorCode.NETWORK_ERROR, message);

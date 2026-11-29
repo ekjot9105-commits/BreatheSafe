@@ -22,7 +22,14 @@ export const userProfilePayloadSchema = z.object({
 export const aiRecommendationRequestSchema = z.object({
   city: z.string().trim().min(1, 'City is required').max(100),
   aqi: z.number().int().min(0).max(1000),
-  severity: z.enum(['good', 'moderate', 'unhealthy-sensitive', 'unhealthy', 'very-unhealthy', 'hazardous']),
+  severity: z.enum([
+    'good',
+    'moderate',
+    'unhealthy-sensitive',
+    'unhealthy',
+    'very-unhealthy',
+    'hazardous',
+  ]),
   dominantPollutant: z.string().trim().min(1).max(50),
   userProfile: userProfilePayloadSchema.optional(),
 });
@@ -60,7 +67,10 @@ export const sustainableAlternativeItemSchema = z.object({
   category: z.string().min(1).max(50),
 });
 
-export const sustainableAlternativesArraySchema = z.array(sustainableAlternativeItemSchema).min(1).max(10);
+export const sustainableAlternativesArraySchema = z
+  .array(sustainableAlternativeItemSchema)
+  .min(1)
+  .max(10);
 
 /** Schema validating quantified environmental/health impact metrics. */
 export const impactMetricItemSchema = z.object({

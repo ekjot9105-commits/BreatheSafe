@@ -9,7 +9,10 @@ import type { ApiResult } from '@/shared/types/api';
 import { createSuccess, createError, ApiErrorCode } from '@/shared/types/api';
 import { serverEnv } from '@/shared/lib/env';
 import type { AirQualityReading, Pollutant } from '@/modules/air-quality/domain/entities';
-import { getAqiSeverity, getHealthRecommendation } from '@/modules/air-quality/domain/aqi-calculator';
+import {
+  getAqiSeverity,
+  getHealthRecommendation,
+} from '@/modules/air-quality/domain/aqi-calculator';
 import type { OpenWeatherGeoResponse, OpenWeatherAirPollutionResponse } from './types';
 
 /** Base URL for OpenWeatherMap APIs. */
@@ -92,27 +95,36 @@ export async function fetchAirQualityFromOpenWeather(
     const apiKey = serverEnv.OPENWEATHER_API_KEY;
 
     /* Step 1 — Geocode the city name to coordinates. */
-    const geoUrl =
-      `${OWM_BASE_URL}/geo/1.0/direct?q=${encodeURIComponent(city)}&limit=${GEO_RESULT_LIMIT}&appid=${apiKey}`;
+    const geoUrl = `${OWM_BASE_URL}/geo/1.0/direct?q=${encodeURIComponent(city)}&limit=${GEO_RESULT_LIMIT}&appid=${apiKey}`;
     const geoResponse = await fetch(geoUrl, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
     if (!geoResponse.ok) {
-      return createError(ApiErrorCode.NETWORK_ERROR, `OWM geocode returned HTTP ${geoResponse.status}`);
+      return createError(
+        ApiErrorCode.NETWORK_ERROR,
+        `OWM geocode returned HTTP ${geoResponse.status}`,
+      );
     }
 
     const geoData: OpenWeatherGeoResponse = await geoResponse.json();
     const firstLocation = geoData[0];
     if (!firstLocation) {
-      return createError(ApiErrorCode.VALIDATION_ERROR, `City "${city}" not found via OpenWeatherMap`);
+      return createError(
+        ApiErrorCode.VALIDATION_ERROR,
+        `City "${city}" not found via OpenWeatherMap`,
+      );
     }
 
     const { lat, lon, name: resolvedName } = firstLocation;
 
     /* Step 2 — Fetch air pollution for the coordinates. */
-    const pollutionUrl =
-      `${OWM_BASE_URL}/data/2.5/air_pollution?lat=${lat}&lon=${lon}&appid=${apiKey}`;
-    const pollutionResponse = await fetch(pollutionUrl, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+    const pollutionUrl = `${OWM_BASE_URL}/data/2.5/air_pollution?lat=${lat}&lon=${lon}&appid=${apiKey}`;
+    const pollutionResponse = await fetch(pollutionUrl, {
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
     if (!pollutionResponse.ok) {
-      return createError(ApiErrorCode.NETWORK_ERROR, `OWM pollution returned HTTP ${pollutionResponse.status}`);
+      return createError(
+        ApiErrorCode.NETWORK_ERROR,
+        `OWM pollution returned HTTP ${pollutionResponse.status}`,
+      );
     }
 
     const pollutionData: OpenWeatherAirPollutionResponse = await pollutionResponse.json();

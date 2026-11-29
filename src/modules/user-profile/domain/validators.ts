@@ -23,7 +23,10 @@ export const userProfileSchema = z.object({
   familyMembers: z.array(familyMemberSchema),
   commuteType: z.nativeEnum(CommuteType),
   cookingFuel: z.nativeEnum(CookingFuel),
-  createdAt: z.string().datetime().or(z.string().regex(/^\d{4}-\d{2}-\d{2}/)),
+  createdAt: z
+    .string()
+    .datetime()
+    .or(z.string().regex(/^\d{4}-\d{2}-\d{2}/)),
 });
 
 /**

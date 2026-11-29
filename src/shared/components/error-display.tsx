@@ -15,7 +15,11 @@ export interface ErrorDisplayProps {
 /**
  * Renders an accessible alert notification with optional retry action.
  */
-export function ErrorDisplay({ message, onRetry, className = '' }: ErrorDisplayProps): React.JSX.Element {
+export function ErrorDisplay({
+  message,
+  onRetry,
+  className = '',
+}: ErrorDisplayProps): React.JSX.Element {
   return (
     <div
       role="alert"

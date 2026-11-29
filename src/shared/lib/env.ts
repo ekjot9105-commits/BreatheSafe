@@ -49,9 +49,7 @@ function getServerEnv(): ServerEnv {
       .map((issue) => `  - ${issue.path.join('.')}: ${issue.message}`)
       .join('\n');
 
-    throw new Error(
-      `❌ Invalid server environment variables:\n${formattedErrors}`
-    );
+    throw new Error(`❌ Invalid server environment variables:\n${formattedErrors}`);
   }
 
   return parseResult.data;

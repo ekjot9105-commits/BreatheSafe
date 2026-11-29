@@ -15,8 +15,8 @@ export function RoutineCard({ routine }: RoutineCardProps): React.JSX.Element {
     routine.emissionLevel === 'low'
       ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
       : routine.emissionLevel === 'medium'
-      ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
-      : 'bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300';
+        ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+        : 'bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300';
 
   return (
     <article
@@ -29,7 +29,9 @@ export function RoutineCard({ routine }: RoutineCardProps): React.JSX.Element {
             <Clock className="h-3.5 w-3.5 text-[var(--color-primary)]" aria-hidden="true" />
             {routine.time}
           </span>
-          <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider ${emissionColor}`}>
+          <span
+            className={`rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider ${emissionColor}`}
+          >
             {routine.emissionLevel} emissions
           </span>
         </div>

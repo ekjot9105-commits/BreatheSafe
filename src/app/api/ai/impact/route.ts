@@ -15,7 +15,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   if (!rateLimiter.consume(1)) {
     return NextResponse.json(
       { success: false, error: { code: 'RATE_LIMITED', message: 'AI request limit reached.' } },
-      { status: 429 }
+      { status: 429 },
     );
   }
 
@@ -25,8 +25,14 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
     if (!parseResult.success) {
       return NextResponse.json(
-        { success: false, error: { code: 'VALIDATION_ERROR', message: parseResult.error.issues[0]?.message ?? 'Invalid impact calculation payload.' } },
-        { status: 400 }
+        {
+          success: false,
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: parseResult.error.issues[0]?.message ?? 'Invalid impact calculation payload.',
+          },
+        },
+        { status: 400 },
       );
     }
 
@@ -35,7 +41,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   } catch {
     return NextResponse.json(
       { success: false, error: { code: 'INTERNAL_ERROR', message: 'Failed to calculate impact.' } },
-      { status: 400 }
+      { status: 400 },
     );
   }
 }

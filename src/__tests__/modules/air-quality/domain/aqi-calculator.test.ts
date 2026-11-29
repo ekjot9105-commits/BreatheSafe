@@ -47,12 +47,28 @@ describe('aqi-calculator', () => {
   it('correctly maps 301+ to hazardous severity', () => {
     expect(getAqiSeverity(301)).toBe('hazardous');
     expect(getAqiSeverity(500)).toBe('hazardous');
+    expect(getAqiSeverity(501)).toBe('hazardous');
     expect(getAqiSeverity(999)).toBe('hazardous');
     expect(getAqiLabel('hazardous')).toBe('Hazardous');
   });
 
   it('handles negative or invalid numbers safely', () => {
     expect(getAqiSeverity(-10)).toBe('good');
+    expect(
+      getAqiLabel(
+        'unknown' as unknown as import('@/modules/air-quality/domain/entities').AqiSeverity,
+      ),
+    ).toBe('Unknown');
+    expect(
+      getAqiColor(
+        'unknown' as unknown as import('@/modules/air-quality/domain/entities').AqiSeverity,
+      ),
+    ).toBe('bg-gray-500');
+    expect(
+      getAqiTextColor(
+        'unknown' as unknown as import('@/modules/air-quality/domain/entities').AqiSeverity,
+      ),
+    ).toBe('text-gray-700');
   });
 
   it('returns valid Tailwind background colors for all tiers', () => {

@@ -5,7 +5,11 @@
 
 import { useState, useCallback } from 'react';
 import type { UserProfile } from '@/modules/user-profile/domain/entities';
-import { loadProfile, saveProfile, clearProfile as deleteStoredProfile } from '@/modules/user-profile/infrastructure/local-storage-repo';
+import {
+  loadProfile,
+  saveProfile,
+  clearProfile as deleteStoredProfile,
+} from '@/modules/user-profile/infrastructure/local-storage-repo';
 
 export interface UseUserProfileReturn {
   readonly profile: UserProfile | null;

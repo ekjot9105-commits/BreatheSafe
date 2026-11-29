@@ -26,8 +26,11 @@ const querySchema = z.object({
 export async function GET(request: NextRequest): Promise<NextResponse> {
   if (!rateLimiter.consume(1)) {
     return NextResponse.json(
-      { success: false, error: { code: 'RATE_LIMITED', message: 'Too many requests. Please try again shortly.' } },
-      { status: 429 }
+      {
+        success: false,
+        error: { code: 'RATE_LIMITED', message: 'Too many requests. Please try again shortly.' },
+      },
+      { status: 429 },
     );
   }
 
@@ -36,8 +39,14 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 
   if (!parseResult.success) {
     return NextResponse.json(
-      { success: false, error: { code: 'VALIDATION_ERROR', message: parseResult.error.issues[0]?.message ?? 'Invalid city' } },
-      { status: 400 }
+      {
+        success: false,
+        error: {
+          code: 'VALIDATION_ERROR',
+          message: parseResult.error.issues[0]?.message ?? 'Invalid city',
+        },
+      },
+      { status: 400 },
     );
   }
 

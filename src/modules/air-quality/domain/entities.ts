@@ -9,12 +9,7 @@
  * Used to categorize air quality readings into actionable health tiers.
  */
 export type AqiSeverity =
-  | 'good'
-  | 'moderate'
-  | 'unhealthy-sensitive'
-  | 'unhealthy'
-  | 'very-unhealthy'
-  | 'hazardous';
+  'good' | 'moderate' | 'unhealthy-sensitive' | 'unhealthy' | 'very-unhealthy' | 'hazardous';
 
 /**
  * Represents a single pollutant measurement.

@@ -19,9 +19,7 @@ const DEFAULT_LOCALE = 'en-US';
  * // => "bg-red-500 text-white" (when isActive is true)
  * ```
  */
-export function cn(
-  ...classes: ReadonlyArray<string | boolean | undefined | null>
-): string {
+export function cn(...classes: ReadonlyArray<string | boolean | undefined | null>): string {
   return classes.filter(Boolean).join(' ');
 }
 
@@ -57,10 +55,7 @@ export function formatDate(dateInput: Date | string): string {
  * // => "1,234.57"
  * ```
  */
-export function formatNumber(
-  value: number,
-  maximumFractionDigits: number = 1
-): string {
+export function formatNumber(value: number, maximumFractionDigits: number = 1): string {
   return value.toLocaleString(DEFAULT_LOCALE, { maximumFractionDigits });
 }
 

@@ -12,7 +12,11 @@ export interface PollutantBreakdownProps {
 
 export function PollutantBreakdown({ pollutants }: PollutantBreakdownProps): React.JSX.Element {
   if (pollutants.length === 0) {
-    return <p className="text-sm text-[var(--color-muted-foreground)]">No individual pollutant breakdowns reported.</p>;
+    return (
+      <p className="text-sm text-[var(--color-muted-foreground)]">
+        No individual pollutant breakdowns reported.
+      </p>
+    );
   }
 
   return (

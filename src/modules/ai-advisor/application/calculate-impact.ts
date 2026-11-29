@@ -52,13 +52,15 @@ function computeDeterministicImpact(request: AiRecommendationRequest): ImpactMet
       name: 'Respiratory Defense Score',
       value: healthBenefit.healthScore,
       unit: '/100',
-      description: 'Protection rating against fine particulate inhalation for household members based on current ambient levels.',
+      description:
+        'Protection rating against fine particulate inhalation for household members based on current ambient levels.',
     },
     {
       name: 'Community Clean-Air Impact',
       value: overall.totalHealthScore,
       unit: 'pts',
-      description: 'Neighborhood collective contribution score towards reducing urban smog hotspots in your area.',
+      description:
+        'Neighborhood collective contribution score towards reducing urban smog hotspots in your area.',
     },
   ];
 
@@ -72,7 +74,9 @@ function computeDeterministicImpact(request: AiRecommendationRequest): ImpactMet
  * @param request - AQI and lifestyle context parameters.
  * @returns ApiResult with validated, deterministic impact metrics.
  */
-export async function calculateImpact(request: AiRecommendationRequest): Promise<ApiResult<ImpactMetric[]>> {
+export async function calculateImpact(
+  request: AiRecommendationRequest,
+): Promise<ApiResult<ImpactMetric[]>> {
   try {
     const metrics = computeDeterministicImpact(request);
     return createSuccess(metrics);
@@ -82,7 +86,8 @@ export async function calculateImpact(request: AiRecommendationRequest): Promise
         name: 'CO₂e Emissions Prevented',
         value: 132.0,
         unit: 'kg CO₂e',
-        description: 'Estimated carbon reduction over 30 days of public transit and electric cooking.',
+        description:
+          'Estimated carbon reduction over 30 days of public transit and electric cooking.',
       },
       {
         name: 'PM2.5 Exposure Avoided',

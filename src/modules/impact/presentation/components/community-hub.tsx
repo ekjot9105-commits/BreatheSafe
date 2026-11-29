@@ -29,11 +29,15 @@ export function CommunityHub(): React.JSX.Element {
             <Users className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Community Collective Action</span>
           </div>
-          <h2 id="community-action-heading" className="mt-2 text-2xl font-black text-[var(--color-card-foreground)]">
+          <h2
+            id="community-action-heading"
+            className="mt-2 text-2xl font-black text-[var(--color-card-foreground)]"
+          >
             Neighborhood Smog Mitigation Hub
           </h2>
           <p className="mt-1 text-sm text-[var(--color-muted-foreground)] max-w-2xl">
-            Clean air is a shared resource. See how joint lifestyle changes across your district reduce localized inversion spikes.
+            Clean air is a shared resource. See how joint lifestyle changes across your district
+            reduce localized inversion spikes.
           </p>
         </div>
 

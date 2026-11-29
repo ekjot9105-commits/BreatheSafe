@@ -31,7 +31,9 @@ function parseAndValidateIndoorTips(rawText: string): IndoorTip[] {
  * @param request - AQI and location request parameters.
  * @returns ApiResult with validated indoor tips.
  */
-export async function generateIndoorTips(request: AiRecommendationRequest): Promise<ApiResult<IndoorTip[]>> {
+export async function generateIndoorTips(
+  request: AiRecommendationRequest,
+): Promise<ApiResult<IndoorTip[]>> {
   try {
     const { systemPrompt, userPrompt } = buildIndoorTipsPrompt(request);
     const aiResult = await generateAiRecommendation(systemPrompt, userPrompt);

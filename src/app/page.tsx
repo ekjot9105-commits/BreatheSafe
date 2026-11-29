@@ -9,7 +9,8 @@ import { ProfileForm } from '@/modules/user-profile/presentation/components/prof
 
 export const metadata: Metadata = {
   title: 'BreatheSafe — Live Smog & Air Quality AI Assistant',
-  description: 'Navigate severe winter smog with live real-time AQI tracking and GenAI-powered low-emission routines.',
+  description:
+    'Navigate severe winter smog with live real-time AQI tracking and GenAI-powered low-emission routines.',
 };
 
 export default function HomePage(): React.JSX.Element {
@@ -24,7 +25,8 @@ export default function HomePage(): React.JSX.Element {
           Breathe Safer, <span className="text-[var(--color-primary)]">Live Smarter</span>
         </h1>
         <p className="text-base sm:text-lg text-[var(--color-muted-foreground)] leading-relaxed">
-          Real-time ground-station telemetry combined with Google Gemini 2.0 Flash to protect vulnerable families, optimize low-emission schedules, and quantify clean-air choices.
+          Real-time ground-station telemetry combined with Google Gemini 2.0 Flash to protect
+          vulnerable families, optimize low-emission schedules, and quantify clean-air choices.
         </p>
       </section>
 
@@ -34,7 +36,9 @@ export default function HomePage(): React.JSX.Element {
       {/* Household & Family Profile */}
       <section className="pt-8 border-t border-[var(--color-border)]">
         <div className="mb-6 text-center">
-          <h2 className="text-2xl font-bold text-[var(--color-foreground)]">Personalize for Your Family</h2>
+          <h2 className="text-2xl font-bold text-[var(--color-foreground)]">
+            Personalize for Your Family
+          </h2>
           <p className="text-sm text-[var(--color-muted-foreground)]">
             Tailor AI recommendations to vulnerable children, elderly, or asthma conditions.
           </p>

@@ -66,6 +66,7 @@ export function getAqiTextColor(severity: AqiSeverity): string {
  * @returns Health advisory text.
  */
 export function getHealthRecommendation(aqiOrSeverity: number | AqiSeverity): string {
-  const severity = typeof aqiOrSeverity === 'number' ? getAqiSeverity(aqiOrSeverity) : aqiOrSeverity;
+  const severity =
+    typeof aqiOrSeverity === 'number' ? getAqiSeverity(aqiOrSeverity) : aqiOrSeverity;
   return HEALTH_RECOMMENDATIONS[severity] ?? HEALTH_RECOMMENDATIONS.moderate;
 }

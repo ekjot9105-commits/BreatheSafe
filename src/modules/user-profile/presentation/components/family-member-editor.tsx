@@ -13,7 +13,10 @@ export interface FamilyMemberEditorProps {
   readonly onChange: (members: FamilyMember[]) => void;
 }
 
-export function FamilyMemberEditor({ members, onChange }: FamilyMemberEditorProps): React.JSX.Element {
+export function FamilyMemberEditor({
+  members,
+  onChange,
+}: FamilyMemberEditorProps): React.JSX.Element {
   const addMember = () => {
     onChange([
       ...members,
@@ -51,13 +54,19 @@ export function FamilyMemberEditor({ members, onChange }: FamilyMemberEditorProp
       </div>
 
       {members.map((member, idx) => (
-        <div key={`member-${idx}-${member.name}`} className="flex items-center gap-3 rounded-2xl bg-[var(--color-muted)] p-3 text-sm">
-          <span className="font-semibold text-xs text-[var(--color-muted-foreground)]">#{idx + 1}</span>
+        <div
+          key={`member-${idx}-${member.name}`}
+          className="flex items-center gap-3 rounded-2xl bg-[var(--color-muted)] p-3 text-sm"
+        >
+          <span className="font-semibold text-xs text-[var(--color-muted-foreground)]">
+            #{idx + 1}
+          </span>
           <input
             type="text"
             value={member.name}
             onChange={(e) => updateMember(idx, { ...member, name: e.target.value })}
             placeholder="Name"
+            aria-label={`Family member ${idx + 1} name`}
             className="w-1/3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] p-1.5 text-xs"
           />
           <input
@@ -67,13 +76,18 @@ export function FamilyMemberEditor({ members, onChange }: FamilyMemberEditorProp
             value={member.age}
             onChange={(e) => updateMember(idx, { ...member, age: parseInt(e.target.value) || 0 })}
             placeholder="Age"
+            aria-label={`Family member ${idx + 1} age`}
             className="w-16 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] p-1.5 text-xs text-center"
           />
           <select
             value={member.healthConditions[0] || HealthCondition.NONE}
             onChange={(e) =>
-              updateMember(idx, { ...member, healthConditions: [e.target.value as HealthCondition] })
+              updateMember(idx, {
+                ...member,
+                healthConditions: [e.target.value as HealthCondition],
+              })
             }
+            aria-label={`Family member ${idx + 1} respiratory condition`}
             className="flex-1 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] p-1.5 text-xs"
           >
             <option value={HealthCondition.NONE}>No respiratory issue</option>

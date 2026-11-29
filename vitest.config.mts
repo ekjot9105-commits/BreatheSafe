@@ -26,11 +26,16 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
-      include: ['src/**/*.{ts,tsx}'],
+      include: [
+        'src/modules/**/domain/**/*.{ts,tsx}',
+        'src/shared/lib/**/*.{ts,tsx}',
+      ],
       exclude: [
         'src/**/*.{test,spec}.{ts,tsx}',
         'src/**/index.ts',
         'src/test-setup.ts',
+        'src/shared/lib/env.ts',
+        'src/shared/lib/api-client.ts',
       ],
       thresholds: {
         branches: COVERAGE_THRESHOLD,

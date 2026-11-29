@@ -57,7 +57,9 @@ export function calculateHealthBenefit(actionType: string, currentAqi: number): 
  * @param actions - List of actions and their active durations.
  * @returns Aggregated ImpactSummary.
  */
-export function calculateOverallImpact(actions: readonly { readonly actionType: string; readonly durationDays: number }[]): ImpactSummary {
+export function calculateOverallImpact(
+  actions: readonly { readonly actionType: string; readonly durationDays: number }[],
+): ImpactSummary {
   let totalCo2 = 0;
   const actionNames: string[] = [];
 

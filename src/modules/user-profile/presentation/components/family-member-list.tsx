@@ -12,7 +12,9 @@ export interface FamilyMemberListProps {
 
 export function FamilyMemberList({ members }: FamilyMemberListProps): React.JSX.Element {
   if (members.length === 0) {
-    return <p className="text-sm text-[var(--color-muted-foreground)]">No family members registered.</p>;
+    return (
+      <p className="text-sm text-[var(--color-muted-foreground)]">No family members registered.</p>
+    );
   }
 
   return (

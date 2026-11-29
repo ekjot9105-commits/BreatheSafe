@@ -12,7 +12,11 @@ export interface LocationSearchProps {
   readonly loading?: boolean;
 }
 
-export function LocationSearch({ onSearch, initialCity = '', loading = false }: LocationSearchProps): React.JSX.Element {
+export function LocationSearch({
+  onSearch,
+  initialCity = '',
+  loading = false,
+}: LocationSearchProps): React.JSX.Element {
   const [city, setCity] = useState(initialCity);
 
   const handleSubmit = (e: React.FormEvent) => {

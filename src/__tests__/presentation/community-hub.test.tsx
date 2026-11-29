@@ -10,7 +10,9 @@ import { CommunityHub } from '@/modules/impact/presentation/components/community
 describe('CommunityHub Component', () => {
   it('renders neighborhood heading and initial pledge count', () => {
     render(<CommunityHub />);
-    expect(screen.getByRole('heading', { name: /neighborhood smog mitigation hub/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /neighborhood smog mitigation hub/i }),
+    ).toBeInTheDocument();
     expect(screen.getByText('142')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /join clean air community/i })).toBeInTheDocument();
   });

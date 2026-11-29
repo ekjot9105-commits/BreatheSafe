@@ -28,6 +28,10 @@ describe('impact-calculator', () => {
     const purifierBenefit = calculateHealthBenefit('use_air_purifier', 200);
     expect(purifierBenefit.aqiReduction).toBe(150);
     expect(purifierBenefit.healthScore).toBeGreaterThan(50);
+
+    const maskBenefit = calculateHealthBenefit('wear_n95_mask', 200);
+    expect(maskBenefit.aqiReduction).toBe(70);
+    expect(maskBenefit.healthScore).toBe(35);
   });
 
   it('computes aggregated impact across multiple interventions', () => {

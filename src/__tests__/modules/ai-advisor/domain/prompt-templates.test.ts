@@ -31,6 +31,16 @@ describe('prompt-templates', () => {
     expect(userPrompt).toContain('280');
     expect(userPrompt).toContain('asthma');
     expect(systemPrompt).toContain('BreatheSafe AI');
+
+    const fallbackReq: AiRecommendationRequest = {
+      city: 'Delhi',
+      aqi: 200,
+      severity: 'unhealthy',
+      dominantPollutant: 'pm25',
+    };
+    const fallbackRes = buildRoutinePrompt(fallbackReq);
+    expect(fallbackRes.userPrompt).toContain('Standard family');
+    expect(fallbackRes.userPrompt).toContain('None reported');
   });
 
   it('formats indoor tips prompt with strict JSON schema instructions', () => {

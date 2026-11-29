@@ -23,8 +23,14 @@ const requestSchema = z.object({
 export async function POST(request: NextRequest): Promise<NextResponse> {
   if (!rateLimiter.consume(1)) {
     return NextResponse.json(
-      { success: false, error: { code: 'RATE_LIMITED', message: 'AI rate limit reached. Please retry in a few seconds.' } },
-      { status: 429 }
+      {
+        success: false,
+        error: {
+          code: 'RATE_LIMITED',
+          message: 'AI rate limit reached. Please retry in a few seconds.',
+        },
+      },
+      { status: 429 },
     );
   }
 
@@ -34,8 +40,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
     if (!parseResult.success) {
       return NextResponse.json(
-        { success: false, error: { code: 'VALIDATION_ERROR', message: 'Invalid indoor tips parameters.' } },
-        { status: 400 }
+        {
+          success: false,
+          error: { code: 'VALIDATION_ERROR', message: 'Invalid indoor tips parameters.' },
+        },
+        { status: 400 },
       );
     }
 
@@ -44,7 +53,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   } catch {
     return NextResponse.json(
       { success: false, error: { code: 'INTERNAL_ERROR', message: 'Failed to process request.' } },
-      { status: 400 }
+      { status: 400 },
     );
   }
 }

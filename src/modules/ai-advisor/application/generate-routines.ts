@@ -34,7 +34,9 @@ function parseAndValidateRoutines(rawText: string): DailyRoutine[] {
  * @param request - Current location, AQI severity, and user profile parameters.
  * @returns ApiResult with validated routines.
  */
-export async function generateDailyRoutines(request: AiRecommendationRequest): Promise<ApiResult<DailyRoutine[]>> {
+export async function generateDailyRoutines(
+  request: AiRecommendationRequest,
+): Promise<ApiResult<DailyRoutine[]>> {
   try {
     const { systemPrompt, userPrompt } = buildRoutinePrompt(request);
     const aiResult = await generateAiRecommendation(systemPrompt, userPrompt);

@@ -4,12 +4,7 @@
  * instead of throwing exceptions, ensuring consistent error handling.
  */
 
-import {
-  type ApiResult,
-  ApiErrorCode,
-  createError,
-  createSuccess,
-} from '@/shared/types/api';
+import { type ApiResult, ApiErrorCode, createError, createSuccess } from '@/shared/types/api';
 
 /** HTTP status code indicating a resource was not found. */
 const HTTP_NOT_FOUND = 404;
@@ -36,36 +31,25 @@ const HTTP_TOO_MANY_REQUESTS = 429;
  * }
  * ```
  */
-export async function fetchApi<T>(
-  url: string,
-  options?: RequestInit
-): Promise<ApiResult<T>> {
+export async function fetchApi<T>(url: string, options?: RequestInit): Promise<ApiResult<T>> {
   try {
     const response = await fetch(url, options);
 
     if (!response.ok) {
       const errorCode = mapHttpStatusToErrorCode(response.status);
       const errorBody = await response.text().catch(() => 'Unknown error');
-      return createError<T>(
-        errorCode,
-        `HTTP ${response.status}: ${errorBody}`
-      );
+      return createError<T>(errorCode, `HTTP ${response.status}: ${errorBody}`);
     }
 
     try {
       const responseData = (await response.json()) as T;
       return createSuccess(responseData);
     } catch {
-      return createError<T>(
-        ApiErrorCode.INTERNAL_ERROR,
-        'Failed to parse JSON response'
-      );
+      return createError<T>(ApiErrorCode.INTERNAL_ERROR, 'Failed to parse JSON response');
     }
   } catch (networkError) {
     const errorMessage =
-      networkError instanceof Error
-        ? networkError.message
-        : 'An unknown network error occurred';
+      networkError instanceof Error ? networkError.message : 'An unknown network error occurred';
     return createError<T>(ApiErrorCode.NETWORK_ERROR, errorMessage);
   }
 }
