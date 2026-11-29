@@ -9,6 +9,7 @@ import { RateLimiter } from '@/shared/lib/rate-limiter';
 import { RATE_LIMIT_AI } from '@/shared/constants/app';
 import { generateIndoorTips } from '@/modules/ai-advisor/application/generate-indoor-tips';
 import type { AiRecommendationRequest } from '@/modules/ai-advisor/domain/entities';
+import { userProfilePayloadSchema } from '@/modules/ai-advisor/domain/validators';
 
 const rateLimiter = new RateLimiter(RATE_LIMIT_AI.maxTokens, RATE_LIMIT_AI.refillRatePerSecond);
 
@@ -17,7 +18,7 @@ const requestSchema = z.object({
   aqi: z.number().int().min(0),
   severity: z.string().min(1),
   dominantPollutant: z.string().min(1),
-  userProfile: z.any().optional(),
+  userProfile: userProfilePayloadSchema.optional(),
 });
 
 export async function POST(request: NextRequest): Promise<NextResponse> {

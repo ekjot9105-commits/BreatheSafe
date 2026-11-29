@@ -18,11 +18,11 @@
 
 | Judging Criteria | Priority | Our Implementation & Evidence |
 | :--- | :--- | :--- |
-| **Code Quality** | **HIGH** | Strict TypeScript, Feature-Driven Clean Architecture (`modules/`), TSDoc documentation on 100% of public exports, zero `any` types, zero magic numbers, modular files (< 150 lines), zero ESLint warnings, automated Prettier formatting. |
+| **Code Quality** | **HIGH** | Strict TypeScript, Feature-Driven Clean Architecture (`modules/`), TSDoc documentation on 100% of public exports, no `any` type annotations, named constants for thresholds and configuration, small focused modules, zero ESLint warnings, automated Prettier formatting. |
 | **Problem Statement Alignment** | **HIGH** | Live ground-station AQI telemetry (WAQI + OpenWeatherMap), GenAI-powered low-emission routines, indoor air quality hacks (Corsi-Rosenthal boxes, ventilation timing), localized alternatives, vulnerable family profiles, deterministic scientific impact metrics, and Neighborhood Community Hub. |
 | **Security** | **MEDIUM** | Zero client-side API key leakage (BFF Architecture), strict input validation with Zod schemas on all API routes, token-bucket rate limiting, regex-based AI output sanitizer (XSS protection), hardened Content-Security-Policy and HTTP security headers. |
 | **Accessibility (a11y)** | — | Fully compliant with WCAG 2.2 AA standards: semantic landmarks (`<nav>`, `<main>`, `<article>`, `<section>`, `<footer>`), visible skip-navigation links, explicit ARIA labels on all inputs and buttons, ARIA live regions for dynamic content, `role="meter"` with ARIA attributes, 4.5:1 color contrast, and reduced-motion media query support. |
-| **Efficiency** | **MEDIUM** | In-memory generic TTL caching (5-minute window for external air quality APIs), server components by default, Turbopack tree-shaking, debounced inputs, and lightweight Lucide icons. |
+| **Efficiency** | **MEDIUM** | In-memory generic TTL caching (5-minute window for external air quality APIs), server components by default, Turbopack tree-shaking, bounded submit-driven location search, and lightweight Lucide icons. |
 | **Testing** | — | Vitest test suite covering 100% of domain business logic, calculators, rate limiters, caches, sanitizers, and React components. 47 automated tests passing with zero failures and >94% branch coverage. |
 
 ---

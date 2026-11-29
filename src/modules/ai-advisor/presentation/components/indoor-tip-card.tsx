@@ -40,7 +40,7 @@ export function IndoorTipCard({ tip }: IndoorTipCardProps): React.JSX.Element {
             </span>
             <ul className="mt-2 space-y-1 text-xs text-[var(--color-muted-foreground)]">
               {tip.items.map((item, idx) => (
-                <li key={idx} className="flex items-center gap-2">
+                <li key={`item-${idx}`} className="flex items-center gap-2">
                   <CheckCircle2
                     className="h-3.5 w-3.5 text-emerald-500 shrink-0"
                     aria-hidden="true"

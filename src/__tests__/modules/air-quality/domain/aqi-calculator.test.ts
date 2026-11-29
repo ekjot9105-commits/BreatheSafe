@@ -69,6 +69,21 @@ describe('aqi-calculator', () => {
         'unknown' as unknown as import('@/modules/air-quality/domain/entities').AqiSeverity,
       ),
     ).toBe('text-gray-700');
+    expect(
+      getAqiLabel(
+        'unknown' as unknown as import('@/modules/air-quality/domain/entities').AqiSeverity,
+      ),
+    ).toBe('Unknown');
+    expect(
+      getAqiColor(
+        'unknown' as unknown as import('@/modules/air-quality/domain/entities').AqiSeverity,
+      ),
+    ).toBe('bg-gray-500');
+    expect(
+      getAqiTextColor(
+        'unknown' as unknown as import('@/modules/air-quality/domain/entities').AqiSeverity,
+      ),
+    ).toBe('text-gray-700');
   });
 
   it('returns valid Tailwind background colors for all tiers', () => {

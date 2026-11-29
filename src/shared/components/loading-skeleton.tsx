@@ -26,7 +26,7 @@ export function LoadingSkeleton({
     >
       {Array.from({ length: lines }).map((_, idx) => (
         <div
-          key={idx}
+          key={`skeleton-line-${idx}`}
           className="h-5 animate-pulse rounded bg-[var(--color-muted)]"
           style={{ width: `${Math.max(40, 100 - idx * 15)}%` }}
         />

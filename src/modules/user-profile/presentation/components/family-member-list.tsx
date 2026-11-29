@@ -21,7 +21,7 @@ export function FamilyMemberList({ members }: FamilyMemberListProps): React.JSX.
     <div className="grid gap-3 sm:grid-cols-2" role="list">
       {members.map((m, idx) => (
         <div
-          key={idx}
+          key={`${m.name}-${m.age}-${idx}`}
           role="listitem"
           className="flex items-center justify-between rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-4 shadow-xs"
         >
